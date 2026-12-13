@@ -44,7 +44,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('products',              [ProductController::class, 'store'])->middleware('permission:barang.create')->name('products.store');
     Route::put('products/{product}',     [ProductController::class, 'update'])->middleware('permission:barang.update')->name('products.update');
-    Route::patch('products/{product}',   [ProductController::class, 'update']);
+    Route::patch('products/{product}',   [ProductController::class, 'update'])->middleware('permission:barang.update');
     Route::delete('products/{product}',  [ProductController::class, 'destroy'])->middleware('permission:barang.delete')->name('products.destroy');
 
     Route::middleware('permission:kategori.view')->group(function () {
@@ -55,7 +55,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('categories',              [CategoryController::class, 'store'])->middleware('permission:kategori.create')->name('categories.store');
     Route::put('categories/{category}',    [CategoryController::class, 'update'])->middleware('permission:kategori.update')->name('categories.update');
-    Route::patch('categories/{category}',  [CategoryController::class, 'update']);
+    Route::patch('categories/{category}',  [CategoryController::class, 'update'])->middleware('permission:kategori.update');
     Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->middleware('permission:kategori.delete')->name('categories.destroy');
 
     Route::middleware('permission:satuan.view')->group(function () {
@@ -66,7 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('units',         [UnitController::class, 'store'])->middleware('permission:satuan.create')->name('units.store');
     Route::put('units/{unit}',   [UnitController::class, 'update'])->middleware('permission:satuan.update')->name('units.update');
-    Route::patch('units/{unit}', [UnitController::class, 'update']);
+    Route::patch('units/{unit}', [UnitController::class, 'update'])->middleware('permission:satuan.update');
     Route::delete('units/{unit}',[UnitController::class, 'destroy'])->middleware('permission:satuan.delete')->name('units.destroy');
 
     // ── Partner & Lokasi ───────────────────────────────────────────────────
@@ -78,7 +78,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('suppliers',              [SupplierController::class, 'store'])->middleware('permission:supplier.create')->name('suppliers.store');
     Route::put('suppliers/{supplier}',    [SupplierController::class, 'update'])->middleware('permission:supplier.update')->name('suppliers.update');
-    Route::patch('suppliers/{supplier}',  [SupplierController::class, 'update']);
+    Route::patch('suppliers/{supplier}',  [SupplierController::class, 'update'])->middleware('permission:supplier.update');
     Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('permission:supplier.delete')->name('suppliers.destroy');
 
     Route::middleware('permission:gudang.view')->group(function () {
@@ -89,7 +89,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('warehouses',              [WarehouseController::class, 'store'])->middleware('permission:gudang.create')->name('warehouses.store');
     Route::put('warehouses/{warehouse}',   [WarehouseController::class, 'update'])->middleware('permission:gudang.update')->name('warehouses.update');
-    Route::patch('warehouses/{warehouse}', [WarehouseController::class, 'update']);
+    Route::patch('warehouses/{warehouse}', [WarehouseController::class, 'update'])->middleware('permission:gudang.update');
     Route::delete('warehouses/{warehouse}',[WarehouseController::class, 'destroy'])->middleware('permission:gudang.delete')->name('warehouses.destroy');
 
     // ── Transaksi — Barang Masuk ───────────────────────────────────────────
@@ -99,7 +99,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('stock-ins',                          [StockInController::class, 'store'])->middleware('permission:barang_masuk.input')->name('stock-ins.store');
     Route::put('stock-ins/{stockIn}',                 [StockInController::class, 'update'])->middleware('permission:barang_masuk.update')->name('stock-ins.update');
-    Route::patch('stock-ins/{stockIn}',               [StockInController::class, 'update']);
+    Route::patch('stock-ins/{stockIn}',               [StockInController::class, 'update'])->middleware('permission:barang_masuk.update');
     Route::delete('stock-ins/{stockIn}',              [StockInController::class, 'destroy'])->middleware('permission:barang_masuk.delete')->name('stock-ins.destroy');
     Route::post('stock-ins/{stockIn}/confirm',        [StockInController::class, 'confirm'])->middleware('permission:barang_masuk.create')->name('stock-ins.confirm');
     Route::post('stock-ins/{stockIn}/unconfirm',      [StockInController::class, 'unconfirm'])->middleware('permission:barang_masuk.update')->name('stock-ins.unconfirm');
@@ -111,7 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('stock-outs',                          [StockOutController::class, 'store'])->middleware('permission:barang_keluar.input')->name('stock-outs.store');
     Route::put('stock-outs/{stockOut}',                [StockOutController::class, 'update'])->middleware('permission:barang_keluar.update')->name('stock-outs.update');
-    Route::patch('stock-outs/{stockOut}',              [StockOutController::class, 'update']);
+    Route::patch('stock-outs/{stockOut}',              [StockOutController::class, 'update'])->middleware('permission:barang_keluar.update');
     Route::delete('stock-outs/{stockOut}',             [StockOutController::class, 'destroy'])->middleware('permission:barang_keluar.delete')->name('stock-outs.destroy');
     Route::post('stock-outs/{stockOut}/confirm',       [StockOutController::class, 'confirm'])->middleware('permission:barang_keluar.create')->name('stock-outs.confirm');
     Route::post('stock-outs/{stockOut}/unconfirm',     [StockOutController::class, 'unconfirm'])->middleware('permission:barang_keluar.update')->name('stock-outs.unconfirm');
@@ -123,7 +123,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('stock-transfers',                            [StockTransferController::class, 'store'])->middleware('permission:transfer_stok.input')->name('stock-transfers.store');
     Route::put('stock-transfers/{stockTransfer}',             [StockTransferController::class, 'update'])->middleware('permission:transfer_stok.update')->name('stock-transfers.update');
-    Route::patch('stock-transfers/{stockTransfer}',           [StockTransferController::class, 'update']);
+    Route::patch('stock-transfers/{stockTransfer}',           [StockTransferController::class, 'update'])->middleware('permission:transfer_stok.update');
     Route::delete('stock-transfers/{stockTransfer}',          [StockTransferController::class, 'destroy'])->middleware('permission:transfer_stok.delete')->name('stock-transfers.destroy');
     Route::post('stock-transfers/{stockTransfer}/confirm',    [StockTransferController::class, 'confirm'])->middleware('permission:transfer_stok.create')->name('stock-transfers.confirm');
     Route::post('stock-transfers/{stockTransfer}/unconfirm',  [StockTransferController::class, 'unconfirm'])->middleware('permission:transfer_stok.update')->name('stock-transfers.unconfirm');
@@ -135,7 +135,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('stock-opnames',                            [StockOpnameController::class, 'store'])->middleware('permission:stock_opname.input')->name('stock-opnames.store');
     Route::put('stock-opnames/{stockOpname}',               [StockOpnameController::class, 'update'])->middleware('permission:stock_opname.update')->name('stock-opnames.update');
-    Route::patch('stock-opnames/{stockOpname}',             [StockOpnameController::class, 'update']);
+    Route::patch('stock-opnames/{stockOpname}',             [StockOpnameController::class, 'update'])->middleware('permission:stock_opname.update');
     Route::delete('stock-opnames/{stockOpname}',            [StockOpnameController::class, 'destroy'])->middleware('permission:stock_opname.delete')->name('stock-opnames.destroy');
     Route::post('stock-opnames/{stockOpname}/confirm',      [StockOpnameController::class, 'confirm'])->middleware('permission:stock_opname.create')->name('stock-opnames.confirm');
     Route::post('stock-opnames/{stockOpname}/unconfirm',    [StockOpnameController::class, 'unconfirm'])->middleware('permission:stock_opname.update')->name('stock-opnames.unconfirm');
@@ -147,7 +147,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('stock-returns',                            [StockReturnController::class, 'store'])->middleware('permission:retur_barang.input')->name('stock-returns.store');
     Route::put('stock-returns/{stockReturn}',               [StockReturnController::class, 'update'])->middleware('permission:retur_barang.update')->name('stock-returns.update');
-    Route::patch('stock-returns/{stockReturn}',             [StockReturnController::class, 'update']);
+    Route::patch('stock-returns/{stockReturn}',             [StockReturnController::class, 'update'])->middleware('permission:retur_barang.update');
     Route::delete('stock-returns/{stockReturn}',            [StockReturnController::class, 'destroy'])->middleware('permission:retur_barang.delete')->name('stock-returns.destroy');
     Route::post('stock-returns/{stockReturn}/confirm',      [StockReturnController::class, 'confirm'])->middleware('permission:retur_barang.create')->name('stock-returns.confirm');
     Route::post('stock-returns/{stockReturn}/unconfirm',    [StockReturnController::class, 'unconfirm'])->middleware('permission:retur_barang.update')->name('stock-returns.unconfirm');
@@ -167,7 +167,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('users',         [UserController::class, 'store'])->middleware('permission:user.create')->name('users.store');
     Route::put('users/{user}',   [UserController::class, 'update'])->middleware('permission:user.update')->name('users.update');
-    Route::patch('users/{user}', [UserController::class, 'update']);
+    Route::patch('users/{user}', [UserController::class, 'update'])->middleware('permission:user.update');
     Route::delete('users/{user}',[UserController::class, 'destroy'])->middleware('permission:user.delete')->name('users.destroy');
 
     // ── Pengaturan — Roles ─────────────────────────────────────────────────
@@ -177,7 +177,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::post('roles',         [RoleController::class, 'store'])->middleware('permission:role.create')->name('roles.store');
     Route::put('roles/{role}',   [RoleController::class, 'update'])->middleware('permission:role.update')->name('roles.update');
-    Route::patch('roles/{role}', [RoleController::class, 'update']);
+    Route::patch('roles/{role}', [RoleController::class, 'update'])->middleware('permission:role.update');
     Route::delete('roles/{role}',[RoleController::class, 'destroy'])->middleware('permission:role.delete')->name('roles.destroy');
 
     // ── Notifikasi ─────────────────────────────────────────────────────────
