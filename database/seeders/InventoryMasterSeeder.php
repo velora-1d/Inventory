@@ -15,6 +15,19 @@ class InventoryMasterSeeder extends Seeder
      */
     public function run(): void
     {
+        if (!app()->environment('local', 'testing')) {
+            throw new \RuntimeException('Demo seeding is restricted to local and testing environments.');
+        }
+
+        $demoPassword = getenv('INVENTORY_DEMO_PASSWORD');
+        if (!is_string($demoPassword) || strlen($demoPassword) < 16) {
+            throw new \RuntimeException('Set INVENTORY_DEMO_PASSWORD to a unique password of at least 16 characters before demo seeding.');
+        }
+
+        if (DB::table('users')->exists() || DB::table('products')->exists() || DB::table('warehouses')->exists()) {
+            throw new \RuntimeException('Demo seeding requires an empty inventory database.');
+        }
+
         // Disable foreign key checks for clean fresh seed
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         DB::table('stock_return_items')->truncate();
@@ -70,7 +83,7 @@ class InventoryMasterSeeder extends Seeder
         $adminUser = User::create([
             'name' => 'Super Admin',
             'email' => 'admin@inventory.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make($demoPassword),
             'warehouse_id' => null,
             'status' => 'active',
         ]);
@@ -80,7 +93,7 @@ class InventoryMasterSeeder extends Seeder
         $staffUtama = User::create([
             'name' => 'Budi Staff Utama',
             'email' => 'staff.utama@inventory.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make($demoPassword),
             'warehouse_id' => $gudangUtamaId,
             'status' => 'active',
         ]);
@@ -90,7 +103,7 @@ class InventoryMasterSeeder extends Seeder
         $staffCabang = User::create([
             'name' => 'Andi Staff Cabang',
             'email' => 'staff.cabang@inventory.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make($demoPassword),
             'warehouse_id' => $gudangCabangId,
             'status' => 'active',
         ]);
