@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/velora-logo.jpg" alt="Velora ID" width="180" />
+</p>
+
 # Velora Inventory Warehouse
 
 **Velora Inventory** adalah sistem manajemen inventaris dan logistik multi-gudang berbasis web yang modern, aman, dan responsif. Dibangun dengan **Laravel 13**, **Vue.js 3**, **Inertia.js 2**, **Tailwind CSS 4**, **MySQL 8.0 / TiDB**, serta dilengkapi konfigurasi **Docker** untuk deployment produksi.
