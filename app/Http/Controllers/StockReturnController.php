@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\EnforcesWarehouseIsolation;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\StockReturn;
@@ -17,6 +18,7 @@ use Inertia\Inertia;
 
 class StockReturnController extends Controller
 {
+    use EnforcesWarehouseIsolation;
     private function generateTransactionNo(string $type): string
     {
         $code   = $type === 'return_in' ? 'RI' : 'RO'; // return_in = retur dari customer, return_out = retur ke supplier
@@ -60,7 +62,8 @@ class StockReturnController extends Controller
             ->with(['baseUnit'])
             ->get(['id', 'name', 'sku', 'base_unit_id', 'avg_price', 'purchase_price']);
         $units  = Unit::all(['id', 'name', 'symbol']);
-        $stocks = Stock::all(['product_id', 'warehouse_id', 'qty']);
+        $stocks = Stock::when($user->warehouse_id, fn($q) => $q->where('warehouse_id', $user->warehouse_id))
+            ->get(['product_id', 'warehouse_id', 'qty']);
 
         return Inertia::render('Transactions/StockReturn', [
             'returns'    => $returns,
@@ -88,6 +91,8 @@ class StockReturnController extends Controller
         ]);
 
         // For return_out (retur ke supplier), validate sufficient stock
+        $this->authorizeWarehouse((int) $request->warehouse_id);
+
         if ($request->return_type === 'return_out') {
             foreach ($request->items as $item) {
                 $stock = Stock::where('product_id', $item['product_id'])
@@ -132,6 +137,8 @@ class StockReturnController extends Controller
 
     public function confirm(Request $request, StockReturn $stockReturn)
     {
+        $this->authorizeWarehouse($stockReturn->warehouse_id);
+
         if ($stockReturn->status !== 'draft') {
             return back()->with('error', 'Retur ini sudah dikonfirmasi sebelumnya.');
         }
@@ -185,6 +192,8 @@ class StockReturnController extends Controller
 
     public function destroy(StockReturn $stockReturn)
     {
+        $this->authorizeWarehouse($stockReturn->warehouse_id);
+
         if ($stockReturn->status !== 'draft') {
             return back()->with('error', 'Hanya retur Draft yang dapat dihapus.');
         }
@@ -195,6 +204,8 @@ class StockReturnController extends Controller
 
     public function show(StockReturn $stockReturn)
     {
+        $this->authorizeWarehouse($stockReturn->warehouse_id);
+
         $stockReturn->load(['warehouse', 'creator', 'items.product', 'items.unit']);
         return response()->json($stockReturn);
     }
@@ -204,6 +215,8 @@ class StockReturnController extends Controller
      */
     public function unconfirm(StockReturn $stockReturn)
     {
+        $this->authorizeWarehouse($stockReturn->warehouse_id);
+
         if ($stockReturn->status !== 'completed') {
             return back()->with('error', 'Hanya retur berstatus Selesai yang dapat dibatalkan.');
         }
@@ -255,6 +268,8 @@ class StockReturnController extends Controller
      */
     public function update(Request $request, StockReturn $stockReturn)
     {
+        $this->authorizeWarehouse($stockReturn->warehouse_id);
+
         if ($stockReturn->status !== 'draft') {
             return back()->with('error', 'Hanya retur Draft yang dapat diubah.');
         }
@@ -270,6 +285,8 @@ class StockReturnController extends Controller
             'items.*.qty'        => 'required|numeric|min:0.01',
             'items.*.price'      => 'required|numeric|min:0',
         ]);
+
+        $this->authorizeWarehouse((int) $request->warehouse_id);
 
         // For return_out (retur ke supplier), validate sufficient stock
         if ($request->return_type === 'return_out') {

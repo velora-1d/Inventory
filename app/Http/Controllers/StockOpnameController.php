@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\EnforcesWarehouseIsolation;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\StockOpname;
@@ -16,6 +17,7 @@ use Inertia\Inertia;
 
 class StockOpnameController extends Controller
 {
+    use EnforcesWarehouseIsolation;
     private function generateTransactionNo(): string
     {
         $prefix = 'OP-' . now()->format('Ymd') . '-';
@@ -57,7 +59,8 @@ class StockOpnameController extends Controller
             ->with(['baseUnit'])
             ->get(['id', 'name', 'sku', 'base_unit_id']);
 
-        $stocks = Stock::all(['product_id', 'warehouse_id', 'qty']);
+        $stocks = Stock::when($user->warehouse_id, fn($q) => $q->where('warehouse_id', $user->warehouse_id))
+            ->get(['product_id', 'warehouse_id', 'qty']);
         $units  = Unit::all(['id', 'name', 'symbol']);
 
         return Inertia::render('Transactions/StockOpname', [
@@ -87,6 +90,8 @@ class StockOpnameController extends Controller
             'items.*.physical_qty' => 'required|numeric|min:0',
             'items.*.notes'        => 'nullable|string|max:200',
         ]);
+
+        $this->authorizeWarehouse((int) $request->warehouse_id);
 
         DB::transaction(function () use ($request) {
             $opname = StockOpname::create([
@@ -119,6 +124,8 @@ class StockOpnameController extends Controller
      */
     public function confirm(Request $request, StockOpname $stockOpname)
     {
+        $this->authorizeWarehouse($stockOpname->warehouse_id);
+
         if ($stockOpname->status !== 'draft') {
             return back()->with('error', 'Opname ini sudah dikonfirmasi sebelumnya.');
         }
@@ -166,6 +173,8 @@ class StockOpnameController extends Controller
 
     public function destroy(StockOpname $stockOpname)
     {
+        $this->authorizeWarehouse($stockOpname->warehouse_id);
+
         if ($stockOpname->status !== 'draft') {
             return back()->with('error', 'Hanya opname Draft yang dapat dihapus.');
         }
@@ -176,6 +185,8 @@ class StockOpnameController extends Controller
 
     public function show(StockOpname $stockOpname)
     {
+        $this->authorizeWarehouse($stockOpname->warehouse_id);
+
         $stockOpname->load(['warehouse', 'creator', 'items.product']);
         return response()->json($stockOpname);
     }
@@ -185,6 +196,8 @@ class StockOpnameController extends Controller
      */
     public function unconfirm(StockOpname $stockOpname)
     {
+        $this->authorizeWarehouse($stockOpname->warehouse_id);
+
         if ($stockOpname->status !== 'completed') {
             return back()->with('error', 'Hanya opname berstatus Selesai yang dapat dibatalkan.');
         }
@@ -227,6 +240,8 @@ class StockOpnameController extends Controller
      */
     public function update(Request $request, StockOpname $stockOpname)
     {
+        $this->authorizeWarehouse($stockOpname->warehouse_id);
+
         if ($stockOpname->status !== 'draft') {
             return back()->with('error', 'Hanya opname Draft yang dapat diubah.');
         }
@@ -241,6 +256,8 @@ class StockOpnameController extends Controller
             'items.*.physical_qty' => 'required|numeric|min:0',
             'items.*.notes'        => 'nullable|string|max:200',
         ]);
+
+        $this->authorizeWarehouse((int) $request->warehouse_id);
 
         DB::transaction(function () use ($request, $stockOpname) {
             $stockOpname->update([

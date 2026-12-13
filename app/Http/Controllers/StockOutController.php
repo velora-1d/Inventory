@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\EnforcesWarehouseIsolation;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\StockOut;
@@ -16,6 +17,7 @@ use Inertia\Inertia;
 
 class StockOutController extends Controller
 {
+    use EnforcesWarehouseIsolation;
     private function generateTransactionNo(): string
     {
         $prefix = 'SO-' . now()->format('Ymd') . '-';
@@ -63,7 +65,8 @@ class StockOutController extends Controller
         $units = Unit::all(['id', 'name', 'symbol']);
 
         // Attach current stock per product per warehouse for validation
-        $stocks = Stock::all(['product_id', 'warehouse_id', 'qty']);
+        $stocks = Stock::when($user->warehouse_id, fn($q) => $q->where('warehouse_id', $user->warehouse_id))
+            ->get(['product_id', 'warehouse_id', 'qty']);
 
         return Inertia::render('Transactions/StockOut', [
             'stockOuts'  => $stockOuts,
@@ -89,6 +92,8 @@ class StockOutController extends Controller
             'items.*.qty'        => 'required|numeric|min:0.01',
             'items.*.price'      => 'required|numeric|min:0',
         ]);
+
+        $this->authorizeWarehouse((int) $request->warehouse_id);
 
         // Pre-check stock availability for all items
         foreach ($request->items as $item) {
@@ -133,6 +138,8 @@ class StockOutController extends Controller
 
     public function confirm(Request $request, StockOut $stockOut)
     {
+        $this->authorizeWarehouse($stockOut->warehouse_id);
+
         if ($stockOut->status !== 'draft') {
             return back()->with('error', 'Transaksi ini sudah dikonfirmasi sebelumnya.');
         }
@@ -184,6 +191,8 @@ class StockOutController extends Controller
 
     public function destroy(StockOut $stockOut)
     {
+        $this->authorizeWarehouse($stockOut->warehouse_id);
+
         if ($stockOut->status !== 'draft') {
             return back()->with('error', 'Hanya transaksi Draft yang dapat dihapus.');
         }
@@ -194,6 +203,8 @@ class StockOutController extends Controller
 
     public function show(StockOut $stockOut)
     {
+        $this->authorizeWarehouse($stockOut->warehouse_id);
+
         $stockOut->load(['warehouse', 'creator', 'items.product', 'items.unit']);
         return response()->json($stockOut);
     }
@@ -203,6 +214,8 @@ class StockOutController extends Controller
      */
     public function unconfirm(StockOut $stockOut)
     {
+        $this->authorizeWarehouse($stockOut->warehouse_id);
+
         if ($stockOut->status !== 'completed') {
             return back()->with('error', 'Hanya transaksi berstatus Selesai yang dapat dibatalkan.');
         }
@@ -235,6 +248,8 @@ class StockOutController extends Controller
      */
     public function update(Request $request, StockOut $stockOut)
     {
+        $this->authorizeWarehouse($stockOut->warehouse_id);
+
         if ($stockOut->status !== 'draft') {
             return back()->with('error', 'Hanya transaksi Draft yang dapat diubah.');
         }
@@ -250,6 +265,8 @@ class StockOutController extends Controller
             'items.*.qty'        => 'required|numeric|min:0.01',
             'items.*.price'      => 'required|numeric|min:0',
         ]);
+
+        $this->authorizeWarehouse((int) $request->warehouse_id);
 
         DB::transaction(function () use ($request, $stockOut) {
             $stockOut->update([

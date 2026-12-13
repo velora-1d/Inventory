@@ -88,44 +88,58 @@ class UserSettingsController extends Controller
     }
 
     /**
-     * Test Database Connection (TiDB Cloud).
+     * Test Database Connection.
      */
     public function testDatabase()
     {
+        if (! Auth::user()?->hasAnyRole(['Admin', 'super-admin'])) {
+            abort(403, 'Hanya Admin yang dapat menjalankan pengujian koneksi.');
+        }
+
         try {
             \Illuminate\Support\Facades\DB::connection()->getPdo();
             return response()->json([
                 'success' => true,
-                'message' => 'Koneksi ke TiDB Cloud Database berhasil terhubung!'
+                'message' => 'Koneksi database berhasil terhubung!',
             ]);
         } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Database connection test failed', ['error' => $e->getMessage()]);
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal terhubung ke database: ' . $e->getMessage()
+                'message' => app()->environment('local', 'testing')
+                    ? 'Gagal terhubung ke database: ' . $e->getMessage()
+                    : 'Gagal terhubung ke database. Periksa konfigurasi dan log server.',
             ], 500);
         }
     }
 
     /**
-     * Test S3 / RustFS Connection.
+     * Test S3 / Object Storage Connection.
      */
     public function testS3()
     {
+        if (! Auth::user()?->hasAnyRole(['Admin', 'super-admin'])) {
+            abort(403, 'Hanya Admin yang dapat menjalankan pengujian koneksi.');
+        }
+
         try {
             $disk = \Illuminate\Support\Facades\Storage::disk('s3');
             // Try to write and delete a small temporary file to test read/write permissions
             $filename = 'connection_test_' . uniqid() . '.txt';
             $disk->put($filename, 'test');
             $disk->delete($filename);
-            
+
             return response()->json([
                 'success' => true,
-                'message' => 'Koneksi ke S3/RustFS Storage berhasil terhubung!'
+                'message' => 'Koneksi ke S3/Object Storage berhasil terhubung!',
             ]);
         } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('S3 connection test failed', ['error' => $e->getMessage()]);
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal terhubung ke S3/RustFS: ' . $e->getMessage()
+                'message' => app()->environment('local', 'testing')
+                    ? 'Gagal terhubung ke S3/Object Storage: ' . $e->getMessage()
+                    : 'Gagal terhubung ke S3/Object Storage. Periksa konfigurasi dan log server.',
             ], 500);
         }
     }

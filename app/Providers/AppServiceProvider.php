@@ -35,5 +35,14 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
+        // Restrict Log Viewer access to Admin / super-admin users
+        if (class_exists(\Opcodes\LogViewer\Facades\LogViewer::class)) {
+            \Opcodes\LogViewer\Facades\LogViewer::auth(function ($request) {
+                $user = $request->user();
+
+                return $user !== null && $user->hasAnyRole(['Admin', 'super-admin']);
+            });
+        }
+
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\EnforcesWarehouseIsolation;
 use App\Models\Stock;
 use App\Models\StockTransfer;
 use App\Models\StockTransferItem;
@@ -16,6 +17,7 @@ use Inertia\Inertia;
 
 class StockTransferController extends Controller
 {
+    use EnforcesWarehouseIsolation;
     private function generateTransactionNo(): string
     {
         $prefix = 'ST-' . now()->format('Ymd') . '-';
@@ -89,6 +91,8 @@ class StockTransferController extends Controller
             'items.*.qty'        => 'required|numeric|min:0.01',
         ]);
 
+        $this->authorizeWarehouse((int) $request->from_warehouse_id);
+
         // Pre-check stock at source warehouse
         foreach ($request->items as $item) {
             $stock = Stock::where('product_id', $item['product_id'])
@@ -132,6 +136,8 @@ class StockTransferController extends Controller
 
     public function confirm(Request $request, StockTransfer $stockTransfer)
     {
+        $this->authorizeWarehouse($stockTransfer->from_warehouse_id);
+
         if ($stockTransfer->status !== 'draft') {
             return back()->with('error', 'Transaksi ini sudah dikonfirmasi.');
         }
@@ -207,6 +213,8 @@ class StockTransferController extends Controller
 
     public function destroy(StockTransfer $stockTransfer)
     {
+        $this->authorizeWarehouse($stockTransfer->from_warehouse_id);
+
         if ($stockTransfer->status !== 'draft') {
             return back()->with('error', 'Hanya transaksi Draft yang dapat dihapus.');
         }
@@ -217,6 +225,8 @@ class StockTransferController extends Controller
 
     public function show(StockTransfer $stockTransfer)
     {
+        $this->authorizeAnyWarehouse([$stockTransfer->from_warehouse_id, $stockTransfer->to_warehouse_id]);
+
         $stockTransfer->load(['fromWarehouse', 'toWarehouse', 'creator', 'items.product', 'items.unit']);
         return response()->json($stockTransfer);
     }
@@ -226,6 +236,8 @@ class StockTransferController extends Controller
      */
     public function unconfirm(StockTransfer $stockTransfer)
     {
+        $this->authorizeWarehouse($stockTransfer->from_warehouse_id);
+
         if ($stockTransfer->status !== 'completed') {
             return back()->with('error', 'Hanya transaksi berstatus Selesai yang dapat dibatalkan.');
         }
@@ -276,6 +288,8 @@ class StockTransferController extends Controller
      */
     public function update(Request $request, StockTransfer $stockTransfer)
     {
+        $this->authorizeWarehouse($stockTransfer->from_warehouse_id);
+
         if ($stockTransfer->status !== 'draft') {
             return back()->with('error', 'Hanya transaksi Draft yang dapat diubah.');
         }
@@ -291,6 +305,8 @@ class StockTransferController extends Controller
             'items.*.unit_id'    => 'required|exists:units,id',
             'items.*.qty'        => 'required|numeric|min:0.01',
         ]);
+
+        $this->authorizeWarehouse((int) $request->from_warehouse_id);
 
         DB::transaction(function () use ($request, $stockTransfer) {
             $stockTransfer->update([

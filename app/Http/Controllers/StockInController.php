@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\EnforcesWarehouseIsolation;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\StockIn;
@@ -17,6 +18,7 @@ use Inertia\Inertia;
 
 class StockInController extends Controller
 {
+    use EnforcesWarehouseIsolation;
     /**
      * Generate auto transaction number: SI-YYYYMMDD-XXXX
      */
@@ -114,6 +116,8 @@ class StockInController extends Controller
             'items.*.price'      => 'required|numeric|min:0',
         ]);
 
+        $this->authorizeWarehouse((int) $request->warehouse_id);
+
         DB::transaction(function () use ($request) {
             $stockIn = StockIn::create([
                 'transaction_no'   => $this->generateTransactionNo(),
@@ -156,6 +160,8 @@ class StockInController extends Controller
      */
     public function confirm(Request $request, StockIn $stockIn)
     {
+        $this->authorizeWarehouse($stockIn->warehouse_id);
+
         if ($stockIn->status !== 'draft') {
             return back()->with('error', 'Transaksi ini sudah dikonfirmasi sebelumnya.');
         }
@@ -228,6 +234,8 @@ class StockInController extends Controller
      */
     public function destroy(StockIn $stockIn)
     {
+        $this->authorizeWarehouse($stockIn->warehouse_id);
+
         if ($stockIn->status !== 'draft') {
             return back()->with('error', 'Hanya transaksi berstatus Draft yang dapat dihapus.');
         }
@@ -243,6 +251,8 @@ class StockInController extends Controller
      */
     public function show(StockIn $stockIn)
     {
+        $this->authorizeWarehouse($stockIn->warehouse_id);
+
         $stockIn->load(['supplier', 'warehouse', 'creator', 'items.product', 'items.unit']);
         return response()->json($stockIn);
     }
@@ -252,6 +262,8 @@ class StockInController extends Controller
      */
     public function unconfirm(StockIn $stockIn)
     {
+        $this->authorizeWarehouse($stockIn->warehouse_id);
+
         if ($stockIn->status !== 'completed') {
             return back()->with('error', 'Hanya transaksi berstatus Selesai yang dapat dibatalkan.');
         }
@@ -294,6 +306,8 @@ class StockInController extends Controller
      */
     public function update(Request $request, StockIn $stockIn)
     {
+        $this->authorizeWarehouse($stockIn->warehouse_id);
+
         if ($stockIn->status !== 'draft') {
             return back()->with('error', 'Hanya transaksi Draft yang dapat diubah.');
         }
@@ -310,6 +324,8 @@ class StockInController extends Controller
             'items.*.qty'        => 'required|numeric|min:0.01',
             'items.*.price'      => 'required|numeric|min:0',
         ]);
+
+        $this->authorizeWarehouse((int) $request->warehouse_id);
 
         DB::transaction(function () use ($request, $stockIn) {
             $stockIn->update([
