@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-13",
+  "timezone": "Asia/Jakarta",
+  "product": "Velora-Inventory-Warehouse",
+  "scope": "unauthenticated local preview only",
+  "http": {
+    "route": "/login",
+    "status": 200
+  },
+  "page_errors": [],
+  "assets": {
+    "ui-preview.png": {
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f940e2f7845071eb014eff037890e9083a65f812213bbc13ff9ef42b80dfdd5e"
+    },
+    "stack-diagram.png": {
+      "width": 2000,
+      "height": 1080,
+      "sha256": "4832caa9b7ad845f9ab7a0d70ad9e2f3ae78baf50b8df40d0616332b8f0c5286"
+    }
+  },
+  "checks": [],
+  "source_commit": "a3bafb043c63173649dcb90e027f22e4a4568aa0"
+}
