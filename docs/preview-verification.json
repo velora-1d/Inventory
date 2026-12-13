@@ -1,31 +1,70 @@
 {
-  "date": "2026-12-13",
-  "timezone": "Asia/Jakarta",
+  "date": "2026-12-14",
   "product": "Velora-Inventory-Warehouse",
-  "scope": "unauthenticated local preview only",
-  "http": {
-    "route": "/login",
-    "status": 200
+  "scope": "local main-feature documentation preview",
+  "status": "CAPTURED",
+  "source_commit": "78cbe4a87a37c46e0f503a868596f38605fa6034",
+  "browser": "Chromium via Playwright",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
   },
-  "page_errors": [],
-  "assets": {
-    "ui-preview.png": {
-      "width": 1440,
+  "screens": [
+    {
+      "route": "/dashboard",
+      "file": "overview.png",
+      "status": 200,
+      "title": "Overview",
+      "width": 1600,
       "height": 1000,
-      "sha256": "f940e2f7845071eb014eff037890e9083a65f812213bbc13ff9ef42b80dfdd5e"
+      "sha256": "e74f481a1d5772c768e13f81426d442aa8ba65418a5c770ee73e3c094f764ec3"
     },
-    "stack-diagram.png": {
-      "width": 2000,
-      "height": 1080,
-      "sha256": "4832caa9b7ad845f9ab7a0d70ad9e2f3ae78baf50b8df40d0616332b8f0c5286"
+    {
+      "route": "/products",
+      "file": "feature-main.png",
+      "status": 200,
+      "title": "Main feature",
+      "width": 1600,
+      "height": 1000,
+      "sha256": "a3e1457238de9ebc12e626596580a89ced34e341008cee314c2108fd45486e02"
+    },
+    {
+      "route": "/reports/ledger",
+      "file": "feature-result.png",
+      "status": 200,
+      "title": "Data management",
+      "width": 1600,
+      "height": 1000,
+      "sha256": "7a712be6e658263ac8442f7f814a4c82b693d9132159d1e004ad85a18b178985"
     }
-  },
-  "checks": [],
-  "source_commit": "a3bafb043c63173649dcb90e027f22e4a4568aa0",
-  "brand_logo": {
-    "path": "docs/assets/velora-logo.jpg",
-    "mime_type": "image/jpeg",
-    "sha256": "6855e36ca08b4fa8c8f6432546a8f82553f4f07e367127943b8b94a638fad6db",
-    "source": "Owner-provided logo 1 velora.jpg; copied unchanged"
+  ],
+  "page_errors": [],
+  "authentication": "regular login form",
+  "database": "isolated local sandbox; no production data",
+  "limitations": [
+    "The repository demo seeder uses MySQL/MariaDB-specific statements. Migration and demo seed succeeded on a private MariaDB socket after the PostgreSQL attempt failed. Historical seeded stock movements may fall outside the dashboard current-date graph. Application source was not changed."
+  ],
+  "qa_status_revalidated": false,
+  "production_integrations_verified": false,
+  "visual_review": "contact-sheet inspection; no screenshot retouching",
+  "previous_preview": {
+    "date": "2026-12-13",
+    "scope": "unauthenticated local preview only",
+    "http": {
+      "route": "/login",
+      "status": 200
+    },
+    "assets": {
+      "ui-preview.png": {
+        "width": 1440,
+        "height": 1000,
+        "sha256": "f940e2f7845071eb014eff037890e9083a65f812213bbc13ff9ef42b80dfdd5e"
+      },
+      "stack-diagram.png": {
+        "width": 2000,
+        "height": 1080,
+        "sha256": "4832caa9b7ad845f9ab7a0d70ad9e2f3ae78baf50b8df40d0616332b8f0c5286"
+      }
+    }
   }
 }
