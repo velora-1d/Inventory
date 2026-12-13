@@ -45,7 +45,7 @@ class RoleController extends Controller
         ]);
 
         // Protect built-in roles from renaming
-        if (in_array($role->name, ['super-admin', 'admin']) && $role->name !== $data['name']) {
+        if (in_array(strtolower($role->name), ['super-admin', 'admin', 'staff gudang'], true) && $role->name !== $data['name']) {
             return back()->with('error', 'Role bawaan tidak dapat diubah namanya.');
         }
 
@@ -57,7 +57,7 @@ class RoleController extends Controller
 
     public function destroy(Role $role)
     {
-        if (in_array($role->name, ['super-admin', 'admin', 'staff'])) {
+        if (in_array(strtolower($role->name), ['super-admin', 'admin', 'staff', 'staff gudang'], true)) {
             return back()->with('error', 'Role bawaan tidak dapat dihapus.');
         }
         if ($role->users()->count() > 0) {
